@@ -1,0 +1,10 @@
+{
+  "id": "sqli-basic-002",
+  "description": "Advanced SQL injection detection - union select and boolean-based attacks",
+  "target": "request",
+  "fields": ["query", "body"],
+  "pattern": "union.*select|select.*from|or.*1.*=.*1",
+  "action": "block",
+  "priority": 98,
+  "enabled": true
+}

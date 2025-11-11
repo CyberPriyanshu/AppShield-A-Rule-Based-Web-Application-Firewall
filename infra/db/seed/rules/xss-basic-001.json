@@ -1,0 +1,10 @@
+{
+  "id": "xss-basic-001",
+  "description": "Detect script tags and javascript: URIs",
+  "target": "request",
+  "fields": ["query", "body"],
+  "pattern": "<script|javascript:|onclick=",
+  "action": "sanitize",
+  "priority": 90,
+  "enabled": true
+}

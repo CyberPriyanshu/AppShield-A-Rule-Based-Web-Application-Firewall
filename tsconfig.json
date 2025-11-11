@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    // Enable esModuleInterop for ts-jest and Jest compatibility with CommonJS modules
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    
+    // Use commonjs for Jest compatibility
+    "module": "commonjs",
+    "moduleResolution": "node",
+    
+    // Target and lib
+    "target": "ES2020",
+    "lib": ["ES2020"],
+    
+    // Strict type checking for better code quality
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    
+    // Output configuration
+    "declaration": true,
+    "sourceMap": true,
+    
+    // Node types for all packages
+    "types": ["node", "jest"]
+  },
+  "include": [
+    "apps/**/*",
+    "packages/**/*",
+    "tests/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/node_modules",
+    "**/dist",
+    "**/build",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
+}

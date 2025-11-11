@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model WafEvent {
+  id            String   @id @default(uuid())
+  ts            DateTime @default(now())
+  request_id    String
+  src_ip        String?
+  method        String
+  path          String
+  query_json    String?
+  headers_json  String?
+  body_text     String?
+  matched_rules String?
+  action        String
+  status_code   Int?
+  latency_ms    Int?
+  notes         String?
+}
+
+model WafRule {
+  id          String   @id
+  description String
+  target      String
+  fields      String?
+  pattern     String
+  action      String
+  priority    Int
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

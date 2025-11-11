@@ -1,0 +1,10 @@
+{
+  "id": "xss-basic-002",
+  "description": "Advanced XSS detection - event handlers and data URLs",
+  "target": "request",
+  "fields": ["query", "body", "headers"],
+  "pattern": "on[a-z]+\\s*=|javascript:|data:text/html",
+  "action": "sanitize",
+  "priority": 88,
+  "enabled": true
+}

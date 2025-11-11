@@ -1,0 +1,34 @@
+﻿AppShield WAF - Load Test Results
+Generated: 2025-11-03 15:24:55
+================================
+
+Test Configuration:
+  - Target URL: http://localhost:8088
+  - Duration: 30 seconds
+  - Connections: 100
+  - Threads: 4
+
+Performance Metrics:
+  - Total Requests: 1359
+  - Successful Requests: 1359
+  - Errors: 0
+  - Average Req/s: 16.12
+  - Error Rate: 0%
+
+Latency Statistics (ms):
+  - Average: 28.03
+  - Minimum: 0
+  - Maximum: 914.48
+  - p50: 23.15
+  - p75: 27.67
+  - p90: 40.11
+  - p95: 55.28
+  - p99: 126.11
+
+Status Codes:
+  - 200 : 1359 requests
+
+Assessment:
+âš ï¸  Throughput: NEEDS IMPROVEMENT
+âœ… Latency: EXCELLENT
+âœ… Reliability: EXCELLENT

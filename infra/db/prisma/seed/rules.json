@@ -1,0 +1,119 @@
+[
+  {
+    "name": "SQL Injection - OR Statement",
+    "pattern": "('(''|[^'])*')|((\\bOR\\b|\\|\\|)\\s*(\\d+\\s*=\\s*\\d+|'[^']*'\\s*=\\s*'[^']*'))",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects SQL injection attempts using OR statements"
+  },
+  {
+    "name": "SQL Injection - UNION Attack",
+    "pattern": "\\bUNION\\b.*\\bSELECT\\b",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects SQL injection UNION-based attacks"
+  },
+  {
+    "name": "SQL Injection - Comment Injection",
+    "pattern": "(--|#|/\\*|\\*/)",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "medium",
+    "description": "Detects SQL comment-based injection attempts"
+  },
+  {
+    "name": "XSS - Script Tag",
+    "pattern": "<script[^>]*>.*?</script>|<script[^>]*>",
+    "ruleType": "pattern",
+    "action": "sanitize",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects and sanitizes script tag XSS attempts"
+  },
+  {
+    "name": "XSS - Event Handler",
+    "pattern": "on(load|error|click|mouseover|focus|blur)\\s*=",
+    "ruleType": "pattern",
+    "action": "sanitize",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects JavaScript event handler XSS"
+  },
+  {
+    "name": "XSS - JavaScript Protocol",
+    "pattern": "javascript:",
+    "ruleType": "pattern",
+    "action": "sanitize",
+    "enabled": true,
+    "severity": "medium",
+    "description": "Detects javascript: protocol XSS"
+  },
+  {
+    "name": "Path Traversal - Basic",
+    "pattern": "\\.\\./|\\.\\.\\\\ ",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects basic path traversal attempts"
+  },
+  {
+    "name": "Path Traversal - Encoded",
+    "pattern": "(%2e%2e%2f|%2e%2e/|..%2f|%2e%2e%5c)",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects URL-encoded path traversal"
+  },
+  {
+    "name": "Command Injection",
+    "pattern": "[;&|`$]|\\b(cat|ls|wget|curl|nc|bash|sh)\\b",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "critical",
+    "description": "Detects command injection attempts"
+  },
+  {
+    "name": "Brute Force - Login Attempts",
+    "pattern": "(login|signin|auth).*",
+    "ruleType": "rate-limit",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects brute force login attempts - rate limited"
+  },
+  {
+    "name": "LDAP Injection",
+    "pattern": "[*()|&]",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": false,
+    "severity": "medium",
+    "description": "Detects LDAP injection metacharacters"
+  },
+  {
+    "name": "XML Injection",
+    "pattern": "<!\\[CDATA\\[|<!ENTITY",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "medium",
+    "description": "Detects XML/XXE injection attempts"
+  },
+  {
+    "name": "Server-Side Template Injection",
+    "pattern": "\\{\\{.*\\}\\}|\\{%.*%\\}",
+    "ruleType": "pattern",
+    "action": "block",
+    "enabled": true,
+    "severity": "high",
+    "description": "Detects template injection attempts"
+  }
+]

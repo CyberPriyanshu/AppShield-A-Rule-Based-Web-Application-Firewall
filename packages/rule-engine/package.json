@@ -1,0 +1,29 @@
+{
+  "name": "@appshield/rule-engine",
+  "version": "1.0.0",
+  "description": "WAF rule engine for evaluating and processing security rules",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@appshield/shared-types": "1.0.0",
+    "@prisma/client": "^6.18.0",
+    "prisma": "^6.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

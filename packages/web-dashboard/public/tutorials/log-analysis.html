@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Analysis and Threat Hunting - AppShield WAF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            color: #e5e7eb;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(17, 24, 39, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #60a5fa; font-size: 1.8rem; margin-bottom: 20px; }
+        .section h3 { color: #a78bfa; font-size: 1.4rem; margin-bottom: 15px; margin-top: 25px; }
+        .code-block {
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .code-block code {
+            color: #86efac;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .warning-box {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 4px solid #fbbf24;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .success-box {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid #22c55e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .danger-box {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        .card h4 { color: #a78bfa; margin-bottom: 10px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        th {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            font-weight: 600;
+        }
+        ul { margin-left: 25px; margin-top: 10px; }
+        li { margin: 8px 0; }
+        .log-entry {
+            background: rgba(17, 24, 39, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 3px solid #ef4444;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Log Analysis and Threat Hunting</h1>
+            <p>Master the art of analyzing attack logs and identifying security threats</p>
+        </div>
+
+        <div class="section">
+            <h2>📊 Understanding WAF Logs</h2>
+            
+            <p>AppShield WAF logs every security event to two locations:</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>💾 Database Logging</h4>
+                    <ul>
+                        <li><strong>Location:</strong> <code>apps/waf-proxy/prisma/dev.db</code></li>
+                        <li><strong>Table:</strong> WafEvent</li>
+                        <li><strong>Retention:</strong> Unlimited (manual cleanup)</li>
+                        <li><strong>Access:</strong> Via API or SQL queries</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>📝 File Logging</h4>
+                    <ul>
+                        <li><strong>Location:</strong> <code>apps/waf-proxy/logs/waf.log</code></li>
+                        <li><strong>Format:</strong> JSON (one event per line)</li>
+                        <li><strong>Rotation:</strong> Daily automatic rotation</li>
+                        <li><strong>Access:</strong> Direct file reading</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Log Entry Structure</h2>
+            
+            <h3>Database Schema (WafEvent)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>String</td>
+                        <td>Unique event identifier (UUID)</td>
+                    </tr>
+                    <tr>
+                        <td><code>ts</code></td>
+                        <td>DateTime</td>
+                        <td>Timestamp when attack occurred</td>
+                    </tr>
+                    <tr>
+                        <td><code>request_id</code></td>
+                        <td>String</td>
+                        <td>Unique request identifier</td>
+                    </tr>
+                    <tr>
+                        <td><code>src_ip</code></td>
+                        <td>String</td>
+                        <td>Source IP address of attacker</td>
+                    </tr>
+                    <tr>
+                        <td><code>method</code></td>
+                        <td>String</td>
+                        <td>HTTP method (GET, POST, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td><code>path</code></td>
+                        <td>String</td>
+                        <td>Request path/URL</td>
+                    </tr>
+                    <tr>
+                        <td><code>matched_rules</code></td>
+                        <td>String</td>
+                        <td>Comma-separated list of triggered rules</td>
+                    </tr>
+                    <tr>
+                        <td><code>action</code></td>
+                        <td>String</td>
+                        <td>Action taken (block, log, allow)</td>
+                    </tr>
+                    <tr>
+                        <td><code>status_code</code></td>
+                        <td>Integer</td>
+                        <td>HTTP response code (403 for blocked)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Example Log Entry</h3>
+            <div class="log-entry">
+{<br>
+&nbsp;&nbsp;"id": "evt_7k2m9n4p",<br>
+&nbsp;&nbsp;"ts": "2025-01-15T14:32:18.742Z",<br>
+&nbsp;&nbsp;"request_id": "req_a1b2c3d4",<br>
+&nbsp;&nbsp;"src_ip": "192.168.1.105",<br>
+&nbsp;&nbsp;"method": "GET",<br>
+&nbsp;&nbsp;"path": "/api/users?id=' OR 1=1 --",<br>
+&nbsp;&nbsp;"matched_rules": "SQL Injection - Basic,SQL Injection - UNION",<br>
+&nbsp;&nbsp;"action": "block",<br>
+&nbsp;&nbsp;"status_code": 403<br>
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔎 Accessing Logs</h2>
+            
+            <h3>Method 1: Dashboard UI</h3>
+            <div class="success-box">
+                <strong>Easiest Method - No Code Required</strong>
+                <ol style="margin-left: 25px; margin-top: 10px;">
+                    <li>Open <code>http://localhost:3000</code></li>
+                    <li>Click on <strong>"Logs"</strong> in the sidebar</li>
+                    <li>View real-time attack logs with auto-refresh (every 10 seconds)</li>
+                    <li>Use search and filter options</li>
+                    <li>Click "Refresh" button for manual update</li>
+                </ol>
+            </div>
+
+            <h3>Method 2: API Endpoint</h3>
+            <div class="code-block">
+                <code># Get last 50 events (default)<br>
+GET http://localhost:8088/api/events<br><br>
+# Get last 100 events<br>
+GET http://localhost:8088/api/events?limit=100<br><br>
+# Using PowerShell<br>
+$events = Invoke-RestMethod "http://localhost:8088/api/events?limit=50"<br>
+$events | ConvertTo-Json -Depth 10</code>
+            </div>
+
+            <h3>Method 3: Direct Database Query</h3>
+            <div class="code-block">
+                <code># Navigate to WAF proxy directory<br>
+cd apps/waf-proxy<br><br>
+# Open SQLite database<br>
+npx prisma studio<br>
+# Opens web UI at http://localhost:5555<br><br>
+# Or use SQL directly<br>
+sqlite3 prisma/dev.db<br>
+SELECT * FROM WafEvent ORDER BY ts DESC LIMIT 10;</code>
+            </div>
+
+            <h3>Method 4: Log Files</h3>
+            <div class="code-block">
+                <code># View recent log entries<br>
+Get-Content apps/waf-proxy/logs/waf.log -Tail 20<br><br>
+# Monitor logs in real-time<br>
+Get-Content apps/waf-proxy/logs/waf.log -Wait<br><br>
+# Search for specific IP<br>
+Select-String -Path apps/waf-proxy/logs/waf.log -Pattern "192.168.1.105"</code>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Threat Hunting Scenarios</h2>
+            
+            <h3>Scenario 1: Identify Repeat Attackers</h3>
+            <div class="danger-box">
+                <strong>Goal:</strong> Find IP addresses with multiple attack attempts
+            </div>
+            
+            <div class="code-block">
+                <code># SQL query to find top attackers<br>
+SELECT src_ip, COUNT(*) as attack_count<br>
+FROM WafEvent<br>
+WHERE action = 'block'<br>
+GROUP BY src_ip<br>
+ORDER BY attack_count DESC<br>
+LIMIT 10;</code>
+            </div>
+
+            <div class="info-box">
+                <strong>What to look for:</strong>
+                <ul>
+                    <li>IPs with 10+ blocked requests = likely automated scanner</li>
+                    <li>IPs with 50+ requests = bot or persistent attacker</li>
+                    <li>Multiple IPs from same subnet = coordinated attack</li>
+                </ul>
+            </div>
+
+            <h3>Scenario 2: Detect SQL Injection Campaigns</h3>
+            <div class="danger-box">
+                <strong>Goal:</strong> Analyze SQL injection attack patterns
+            </div>
+            
+            <div class="code-block">
+                <code># Find all SQL injection attempts<br>
+SELECT ts, src_ip, path<br>
+FROM WafEvent<br>
+WHERE matched_rules LIKE '%SQL Injection%'<br>
+ORDER BY ts DESC;</code>
+            </div>
+
+            <div class="warning-box">
+                <strong>Red Flags:</strong>
+                <ul>
+                    <li>UNION-based attacks targeting specific endpoints</li>
+                    <li>Blind injection attempts with timing-based payloads</li>
+                    <li>Multiple error-based injection variants from same IP</li>
+                </ul>
+            </div>
+
+            <h3>Scenario 3: Track XSS Attack Vectors</h3>
+            <div class="code-block">
+                <code># Get all XSS attempts with payloads<br>
+SELECT ts, src_ip, path, matched_rules<br>
+FROM WafEvent<br>
+WHERE matched_rules LIKE '%XSS%'<br>
+AND ts > datetime('now', '-24 hours');</code>
+            </div>
+
+            <h3>Scenario 4: Monitor Specific Endpoints</h3>
+            <div class="code-block">
+                <code># Track attacks on /api/admin endpoints<br>
+SELECT ts, src_ip, method, matched_rules<br>
+FROM WafEvent<br>
+WHERE path LIKE '/api/admin%'<br>
+ORDER BY ts DESC;</code>
+            </div>
+
+            <h3>Scenario 5: Temporal Analysis</h3>
+            <div class="code-block">
+                <code># Attacks by hour (find peak attack times)<br>
+SELECT strftime('%H', ts) as hour, COUNT(*) as attacks<br>
+FROM WafEvent<br>
+WHERE action = 'block'<br>
+GROUP BY hour<br>
+ORDER BY attacks DESC;</code>
+            </div>
+
+            <div class="info-box">
+                <strong>Attack Patterns:</strong>
+                <ul>
+                    <li>Attacks clustered in specific hours = automated tools</li>
+                    <li>Evenly distributed attacks = persistent reconnaissance</li>
+                    <li>Sudden spikes = active attack campaign</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Statistical Analysis</h2>
+            
+            <h3>Get Attack Statistics</h3>
+            <div class="code-block">
+                <code>GET http://localhost:8088/api/stats<br><br>
+# Response:<br>
+{<br>
+&nbsp;&nbsp;"totalBlocked": 1234,<br>
+&nbsp;&nbsp;"last24Hours": 89,<br>
+&nbsp;&nbsp;"topAttackTypes": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"SQL Injection": 456,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"XSS": 321,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"Path Traversal": 234<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;"topSourceIPs": [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "ip": "192.168.1.105", "count": 67 },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "ip": "10.0.0.234", "count": 45 }<br>
+&nbsp;&nbsp;]<br>
+}</code>
+            </div>
+
+            <h3>Attack Type Distribution</h3>
+            <div class="code-block">
+                <code># Group attacks by type<br>
+SELECT <br>
+&nbsp;&nbsp;CASE<br>
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN matched_rules LIKE '%SQL%' THEN 'SQL Injection'<br>
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN matched_rules LIKE '%XSS%' THEN 'XSS'<br>
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN matched_rules LIKE '%Path Traversal%' THEN 'Path Traversal'<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE 'Other'<br>
+&nbsp;&nbsp;END as attack_type,<br>
+&nbsp;&nbsp;COUNT(*) as count<br>
+FROM WafEvent<br>
+GROUP BY attack_type<br>
+ORDER BY count DESC;</code>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🚨 Incident Response Workflow</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>1️⃣ Detection</h4>
+                    <ul>
+                        <li>Monitor dashboard for spikes</li>
+                        <li>Check log alerts</li>
+                        <li>Review blocked request counts</li>
+                        <li>Identify unusual patterns</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>2️⃣ Investigation</h4>
+                    <ul>
+                        <li>Identify attacker IP(s)</li>
+                        <li>Analyze attack payloads</li>
+                        <li>Check targeted endpoints</li>
+                        <li>Review matched rules</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>3️⃣ Containment</h4>
+                    <ul>
+                        <li>Verify WAF is blocking</li>
+                        <li>Create IP blacklist rule if needed</li>
+                        <li>Strengthen affected endpoints</li>
+                        <li>Add custom detection rules</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>4️⃣ Documentation</h4>
+                    <ul>
+                        <li>Export attack logs</li>
+                        <li>Create incident report</li>
+                        <li>Document IOCs (Indicators of Compromise)</li>
+                        <li>Update security procedures</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛠️ Advanced Analysis Tools</h2>
+            
+            <h3>Export Logs for Analysis</h3>
+            <div class="code-block">
+                <code># Export to JSON<br>
+$events = Invoke-RestMethod "http://localhost:8088/api/events?limit=1000"<br>
+$events | ConvertTo-Json | Out-File "attack_logs_$(Get-Date -Format 'yyyyMMdd').json"<br><br>
+# Export to CSV<br>
+$events | Export-Csv -Path "attacks.csv" -NoTypeInformation</code>
+            </div>
+
+            <h3>Analyze with PowerShell</h3>
+            <div class="code-block">
+                <code># Get events from API<br>
+$logs = Invoke-RestMethod "http://localhost:8088/api/events?limit=500"<br><br>
+# Count attacks by IP<br>
+$logs | Group-Object src_ip | Sort-Object Count -Descending | Select-Object -First 10<br><br>
+# Find all SQL injection attempts<br>
+$logs | Where-Object { $_.matched_rules -like '*SQL*' }<br><br>
+# Get unique attack IPs<br>
+$logs | Select-Object -ExpandProperty src_ip -Unique</code>
+            </div>
+
+            <h3>Create Custom Alerts</h3>
+            <div class="code-block">
+                <code># Monitor for high-frequency attacks<br>
+$threshold = 10<br>
+$recentAttacks = Invoke-RestMethod "http://localhost:8088/api/events?limit=100"<br>
+$topAttacker = $recentAttacks | Group-Object src_ip | Sort-Object Count -Desc | Select-Object -First 1<br><br>
+if ($topAttacker.Count -gt $threshold) {<br>
+&nbsp;&nbsp;Write-Warning "ALERT: $($topAttacker.Name) has $($topAttacker.Count) blocked requests!"<br>
+}</code>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Log Retention and Cleanup</h2>
+            
+            <h3>Database Cleanup</h3>
+            <div class="code-block">
+                <code># Delete logs older than 30 days<br>
+DELETE FROM WafEvent<br>
+WHERE ts < datetime('now', '-30 days');<br><br>
+# Keep only last 10,000 entries<br>
+DELETE FROM WafEvent<br>
+WHERE id NOT IN (<br>
+&nbsp;&nbsp;SELECT id FROM WafEvent<br>
+&nbsp;&nbsp;ORDER BY ts DESC<br>
+&nbsp;&nbsp;LIMIT 10000<br>
+);</code>
+            </div>
+
+            <h3>Archive Old Logs</h3>
+            <div class="code-block">
+                <code># Export logs before deletion<br>
+$oldLogs = Invoke-RestMethod "http://localhost:8088/api/events?limit=10000"<br>
+$archivePath = "archives/logs_$(Get-Date -Format 'yyyy-MM').json"<br>
+$oldLogs | ConvertTo-Json | Out-File $archivePath</code>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✅ Best Practices</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>Daily Tasks</h4>
+                    <ul>
+                        <li>Review dashboard statistics</li>
+                        <li>Check for unusual spikes</li>
+                        <li>Verify top attacker IPs</li>
+                        <li>Monitor blocked request trends</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Weekly Tasks</h4>
+                    <ul>
+                        <li>Analyze attack patterns</li>
+                        <li>Review matched rules</li>
+                        <li>Identify false positives</li>
+                        <li>Export logs for backup</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Monthly Tasks</h4>
+                    <ul>
+                        <li>Clean old database entries</li>
+                        <li>Archive historical logs</li>
+                        <li>Update security rules</li>
+                        <li>Generate compliance reports</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Incident Response</h4>
+                    <ul>
+                        <li>Document all incidents</li>
+                        <li>Create IOC lists</li>
+                        <li>Update detection rules</li>
+                        <li>Share threat intelligence</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 60px; padding-top: 40px; border-top: 2px solid rgba(139, 92, 246, 0.3);">
+            <p style="color: #9ca3af;">Master log analysis to stay ahead of security threats</p>
+            <p style="color: #6b7280; margin-top: 10px;">AppShield WAF v1.0.0 | © 2025</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Display Test - AppShield</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .storage-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .storage-item code {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #d63384;
+        }
+        .storage-item pre {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        button.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 Profile Display Test</h1>
+        <p style="color: #666; margin-bottom: 30px;">
+            Verify that user profile displays correctly after signup/login
+        </p>
+
+        <div class="instructions">
+            <h3>🧪 Test Steps:</h3>
+            <ol>
+                <li><strong>Clear Storage</strong> - Click button below to reset</li>
+                <li><strong>Go to Signup</strong> - <a href="http://localhost:3000/signup" target="_blank">Open Signup Page</a></li>
+                <li><strong>Create Account</strong> - Fill form and submit</li>
+                <li><strong>Check Profile</strong> - Look at top-right corner for your initials</li>
+                <li><strong>Return Here</strong> - Click "Check Storage" to verify data</li>
+            </ol>
+        </div>
+
+        <div style="margin: 30px 0;">
+            <button class="danger" onclick="clearStorage()">🗑️ Clear All Storage</button>
+            <button class="success" onclick="checkStorage()">🔍 Check Storage Status</button>
+            <button onclick="openSignup()">📝 Go to Signup</button>
+        </div>
+
+        <div id="storage-status"></div>
+    </div>
+
+    <script>
+        function clearStorage() {
+            console.group('🗑️ Clearing Storage');
+            
+            // Clear all AppShield storage
+            const keys = Object.keys(localStorage);
+            let clearedCount = 0;
+            
+            keys.forEach(key => {
+                if (key.startsWith('appshield_')) {
+                    localStorage.removeItem(key);
+                    console.log(`Removed: ${key}`);
+                    clearedCount++;
+                }
+            });
+            
+            console.log(`✅ Cleared ${clearedCount} items`);
+            console.groupEnd();
+            
+            alert(`✅ Cleared ${clearedCount} storage items. You can now test signup again!`);
+            checkStorage();
+        }
+
+        function openSignup() {
+            window.open('http://localhost:3000/signup', '_blank');
+        }
+
+        function checkStorage() {
+            console.group('🔍 Checking Storage');
+            
+            const statusDiv = document.getElementById('storage-status');
+            let html = '<div class="status-card"><h3>📊 Storage Status</h3>';
+            
+            // Check each storage item
+            const checks = [
+                { key: 'appshield_auth_token', label: 'Auth Token', required: true },
+                { key: 'appshield_user_data', label: 'User Profile', required: true },
+                { key: 'appshield_session', label: 'Session State', required: true },
+                { key: 'appshield_users', label: 'Users Database', required: false },
+                { key: 'appshield_refresh_token', label: 'Refresh Token', required: false }
+            ];
+            
+            checks.forEach(check => {
+                const value = localStorage.getItem(check.key);
+                const exists = value !== null;
+                
+                html += `<div class="storage-item">`;
+                html += `<strong>${check.label}</strong>`;
+                
+                if (exists) {
+                    html += `<span class="badge success">✅ EXISTS</span>`;
+                    console.log(`✅ ${check.label}: EXISTS`);
+                    
+                    // Try to parse and display
+                    try {
+                        if (check.key === 'appshield_user_data') {
+                            const userData = JSON.parse(value);
+                            const fullName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim();
+                            html += `<pre>${JSON.stringify(userData, null, 2)}</pre>`;
+                            html += `<p style="margin-top:10px;">👤 <strong>Name:</strong> ${fullName}</p>`;
+                            html += `<p>📧 <strong>Email:</strong> ${userData.email || 'N/A'}</p>`;
+                            console.log(`   Name: ${fullName}, Email: ${userData.email}`);
+                        } else if (check.key === 'appshield_users') {
+                            const users = JSON.parse(value);
+                            html += `<p>Total users: ${users.length}</p>`;
+                            console.log(`   Total users: ${users.length}`);
+                        } else if (check.key === 'appshield_auth_token') {
+                            html += `<p><code>${value.substring(0, 50)}...</code></p>`;
+                            console.log(`   Token: ${value.substring(0, 50)}...`);
+                        } else {
+                            html += `<p><code>${value}</code></p>`;
+                            console.log(`   Value: ${value}`);
+                        }
+                    } catch (e) {
+                        html += `<p><code>${value}</code></p>`;
+                    }
+                } else {
+                    if (check.required) {
+                        html += `<span class="badge error">❌ MISSING</span>`;
+                        html += `<p style="color:#dc2626; margin-top:5px;">⚠️ This is required! Please sign up or log in.</p>`;
+                        console.error(`❌ ${check.label}: MISSING (REQUIRED)`);
+                    } else {
+                        html += `<span class="badge warning">⚠️ NOT SET</span>`;
+                        console.warn(`⚠️ ${check.label}: NOT SET (optional)`);
+                    }
+                }
+                
+                html += `</div>`;
+            });
+            
+            // Overall status
+            const hasToken = localStorage.getItem('appshield_auth_token');
+            const hasUserData = localStorage.getItem('appshield_user_data');
+            const hasSession = localStorage.getItem('appshield_session') === 'true';
+            
+            html += '<div style="margin-top: 20px; padding: 15px; border-radius: 8px; background: ';
+            
+            if (hasToken && hasUserData && hasSession) {
+                html += '#d4edda; color: #155724;">';
+                html += '<strong>✅ AUTHENTICATED</strong> - Profile should be visible!';
+                console.log('✅ Overall Status: AUTHENTICATED');
+            } else {
+                html += '#f8d7da; color: #721c24;">';
+                html += '<strong>❌ NOT AUTHENTICATED</strong> - Please sign up or log in';
+                console.log('❌ Overall Status: NOT AUTHENTICATED');
+            }
+            
+            html += '</div>';
+            html += '</div>';
+            
+            statusDiv.innerHTML = html;
+            console.groupEnd();
+        }
+
+        // Auto-check on page load
+        window.addEventListener('load', () => {
+            console.log('👤 Profile Display Test Page Loaded');
+            checkStorage();
+        });
+
+        // Auto-refresh when localStorage changes (from another tab)
+        window.addEventListener('storage', () => {
+            console.log('🔄 Storage changed, refreshing status...');
+            checkStorage();
+        });
+    </script>
+</body>
+</html>

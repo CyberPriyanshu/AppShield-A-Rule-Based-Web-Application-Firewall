@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - AppShield WAF</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            color: #e5e7eb;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(17, 24, 39, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #60a5fa; font-size: 1.8rem; margin-bottom: 20px; }
+        .section h3 { color: #a78bfa; font-size: 1.4rem; margin-bottom: 15px; margin-top: 25px; }
+        .endpoint {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #8b5cf6;
+        }
+        .endpoint-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .method {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .method-get {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        .method-post {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        .method-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        .method-patch {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+        .endpoint-path {
+            color: #a78bfa;
+            font-size: 1.2rem;
+            font-family: 'Courier New', monospace;
+        }
+        .code-block {
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .code-block code {
+            color: #86efac;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        th {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            font-weight: 600;
+        }
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .success-box {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid #22c55e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .warning-box {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 4px solid #fbbf24;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        ul { margin-left: 25px; margin-top: 10px; }
+        li { margin: 8px 0; }
+        .toc {
+            background: rgba(30, 41, 59, 0.4);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+        .toc h3 {
+            color: #a78bfa;
+            margin-bottom: 15px;
+        }
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        .toc a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            color: #93c5fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📡 API Documentation</h1>
+            <p>Complete reference for AppShield WAF REST API</p>
+        </div>
+
+        <div class="toc">
+            <h3>📋 Quick Navigation</h3>
+            <ul>
+                <li><a href="#base-url">Base URL & Authentication</a></li>
+                <li><a href="#health">Health Check</a></li>
+                <li><a href="#rules">Security Rules API</a></li>
+                <li><a href="#events">Event Logs API</a></li>
+                <li><a href="#stats">Statistics API</a></li>
+                <li><a href="#metrics">Metrics API</a></li>
+                <li><a href="#errors">Error Handling</a></li>
+            </ul>
+        </div>
+
+        <div id="base-url" class="section">
+            <h2>🌐 Base URL</h2>
+            <div class="code-block">
+                <code>http://localhost:8088</code>
+            </div>
+            <p style="margin-top: 15px;">All API endpoints are relative to this base URL. In production, replace with your actual WAF domain.</p>
+
+            <h3>Authentication</h3>
+            <div class="info-box">
+                <strong>Current Version (v1.0):</strong> No authentication required for local development.
+                <p style="margin-top: 10px;">For production deployments, implement API keys or JWT tokens.</p>
+            </div>
+
+            <h3>Rate Limiting</h3>
+            <div class="warning-box">
+                <strong>Default Limits:</strong>
+                <ul>
+                    <li>100 requests per minute per IP address</li>
+                    <li>1000 requests per hour per IP address</li>
+                    <li>Rate limit headers included in responses</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="health" class="section">
+            <h2>🏥 Health Check</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/health</span>
+                </div>
+                <p>Check if the WAF service is running and healthy.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Response</h4>
+                <div class="code-block">
+                    <code>{<br>
+&nbsp;&nbsp;"status": "ok",<br>
+&nbsp;&nbsp;"timestamp": "2025-01-15T10:30:00.000Z",<br>
+&nbsp;&nbsp;"uptime": 3600,<br>
+&nbsp;&nbsp;"version": "1.0.0"<br>
+}</code>
+                </div>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code># PowerShell<br>
+Invoke-RestMethod "http://localhost:8088/health"<br><br>
+# cURL<br>
+curl http://localhost:8088/health</code>
+                </div>
+            </div>
+        </div>
+
+        <div id="rules" class="section">
+            <h2>⚙️ Security Rules API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/rules</span>
+                </div>
+                <p>Retrieve all security rules.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Response</h4>
+                <div class="code-block">
+                    <code>[<br>
+&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"id": "rule_123abc",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"description": "SQL Injection - Basic",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"target": "all",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"pattern": "(?i)(union|select|insert|update|delete)",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"action": "block",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"priority": 10,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"enabled": true,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"createdAt": "2025-01-01T00:00:00.000Z"<br>
+&nbsp;&nbsp;}<br>
+]</code>
+                </div>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code>$rules = Invoke-RestMethod "http://localhost:8088/api/rules"<br>
+$rules | Format-Table -Property description, action, priority</code>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/rules/:id</span>
+                </div>
+                <p>Get a specific rule by ID.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Parameters</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>String</td>
+                        <td>Unique rule identifier</td>
+                    </tr>
+                </table>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code>Invoke-RestMethod "http://localhost:8088/api/rules/rule_123abc"</code>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-post">POST</span>
+                    <span class="endpoint-path">/api/rules</span>
+                </div>
+                <p>Create a new security rule.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Request Body</h4>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>description</code></td>
+                        <td>String</td>
+                        <td>✅ Yes</td>
+                        <td>Rule description</td>
+                    </tr>
+                    <tr>
+                        <td><code>target</code></td>
+                        <td>Enum</td>
+                        <td>✅ Yes</td>
+                        <td>path, query, body, headers, all</td>
+                    </tr>
+                    <tr>
+                        <td><code>pattern</code></td>
+                        <td>String</td>
+                        <td>✅ Yes</td>
+                        <td>Regular expression pattern</td>
+                    </tr>
+                    <tr>
+                        <td><code>action</code></td>
+                        <td>Enum</td>
+                        <td>✅ Yes</td>
+                        <td>block or log</td>
+                    </tr>
+                    <tr>
+                        <td><code>priority</code></td>
+                        <td>Number</td>
+                        <td>✅ Yes</td>
+                        <td>1-1000 (lower = higher priority)</td>
+                    </tr>
+                    <tr>
+                        <td><code>enabled</code></td>
+                        <td>Boolean</td>
+                        <td>❌ No</td>
+                        <td>Default: true</td>
+                    </tr>
+                </table>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code>$body = @{<br>
+&nbsp;&nbsp;description = "Custom XSS Rule"<br>
+&nbsp;&nbsp;target = "query"<br>
+&nbsp;&nbsp;pattern = "(?i)&lt;script[^&gt;]*&gt;"<br>
+&nbsp;&nbsp;action = "block"<br>
+&nbsp;&nbsp;priority = 25<br>
+} | ConvertTo-Json<br><br>
+Invoke-RestMethod -Uri "http://localhost:8088/api/rules" `<br>
+&nbsp;&nbsp;-Method POST `<br>
+&nbsp;&nbsp;-Body $body `<br>
+&nbsp;&nbsp;-ContentType "application/json"</code>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-patch">PATCH</span>
+                    <span class="endpoint-path">/api/rules/:id</span>
+                </div>
+                <p>Update an existing rule (enable/disable or modify properties).</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code># Disable a rule<br>
+$body = @{ enabled = $false } | ConvertTo-Json<br>
+Invoke-RestMethod -Uri "http://localhost:8088/api/rules/rule_123abc" `<br>
+&nbsp;&nbsp;-Method PATCH `<br>
+&nbsp;&nbsp;-Body $body `<br>
+&nbsp;&nbsp;-ContentType "application/json"</code>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="endpoint-path">/api/rules/:id</span>
+                </div>
+                <p>Delete a security rule permanently.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code>Invoke-RestMethod -Uri "http://localhost:8088/api/rules/rule_123abc" `<br>
+&nbsp;&nbsp;-Method DELETE</code>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Warning:</strong> Deleting a rule is permanent and cannot be undone. Consider disabling instead.
+                </div>
+            </div>
+        </div>
+
+        <div id="events" class="section">
+            <h2>📝 Event Logs API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/events</span>
+                </div>
+                <p>Retrieve attack event logs.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Query Parameters</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Default</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>limit</code></td>
+                        <td>Number</td>
+                        <td>50</td>
+                        <td>Number of events to return (max 1000)</td>
+                    </tr>
+                    <tr>
+                        <td><code>offset</code></td>
+                        <td>Number</td>
+                        <td>0</td>
+                        <td>Pagination offset</td>
+                    </tr>
+                </table>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Response</h4>
+                <div class="code-block">
+                    <code>[<br>
+&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"id": "evt_7k2m9n4p",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"ts": "2025-01-15T14:32:18.742Z",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"request_id": "req_a1b2c3d4",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"src_ip": "192.168.1.105",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"method": "GET",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"path": "/api/users?id=' OR 1=1 --",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"matched_rules": "SQL Injection - Basic,SQL Injection - UNION",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"action": "block",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"status_code": 403<br>
+&nbsp;&nbsp;}<br>
+]</code>
+                </div>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code># Get last 100 events<br>
+$events = Invoke-RestMethod "http://localhost:8088/api/events?limit=100"<br><br>
+# Filter SQL injection attacks<br>
+$sqlAttacks = $events | Where-Object { $_.matched_rules -like '*SQL*' }<br><br>
+# Export to CSV<br>
+$events | Export-Csv -Path "attack_logs.csv" -NoTypeInformation</code>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats" class="section">
+            <h2>📊 Statistics API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/stats</span>
+                </div>
+                <p>Get aggregated attack statistics.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Response</h4>
+                <div class="code-block">
+                    <code>{<br>
+&nbsp;&nbsp;"totalBlocked": 1234,<br>
+&nbsp;&nbsp;"last24Hours": 89,<br>
+&nbsp;&nbsp;"topAttackTypes": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"SQL Injection": 456,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"XSS": 321,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"Path Traversal": 234,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"Command Injection": 123<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;"topSourceIPs": [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "ip": "192.168.1.105", "count": 67 },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "ip": "10.0.0.234", "count": 45 },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "ip": "172.16.0.50", "count": 32 }<br>
+&nbsp;&nbsp;],<br>
+&nbsp;&nbsp;"last7Days": [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "date": "2025-01-15", "count": 89 },<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{ "date": "2025-01-14", "count": 76 }<br>
+&nbsp;&nbsp;]<br>
+}</code>
+                </div>
+
+                <h4 style="color: #a78bfa; margin-top: 20px;">Example</h4>
+                <div class="code-block">
+                    <code>$stats = Invoke-RestMethod "http://localhost:8088/api/stats"<br>
+Write-Host "Total Blocked: $($stats.totalBlocked)"<br>
+Write-Host "Last 24 Hours: $($stats.last24Hours)"<br>
+$stats.topAttackTypes</code>
+                </div>
+            </div>
+        </div>
+
+        <div id="metrics" class="section">
+            <h2>📈 Metrics API</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-title">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/metrics</span>
+                </div>
+                <p>Get Prometheus-format metrics for monitoring.</p>
+                
+                <h4 style="color: #a78bfa; margin-top: 20px;">Response Format</h4>
+                <div class="code-block">
+                    <code># HELP waf_requests_total Total requests processed<br>
+# TYPE waf_requests_total counter<br>
+waf_requests_total 12345<br><br>
+# HELP waf_blocked_total Total requests blocked<br>
+# TYPE waf_blocked_total counter<br>
+waf_blocked_total 1234<br><br>
+# HELP waf_latency_ms Average processing latency<br>
+# TYPE waf_latency_ms gauge<br>
+waf_latency_ms 17.6</code>
+                </div>
+
+                <div class="info-box">
+                    <strong>Integration with Prometheus:</strong>
+                    <p style="margin-top: 10px;">Add this endpoint to your Prometheus scrape config:</p>
+                    <div class="code-block">
+                        <code>scrape_configs:<br>
+&nbsp;&nbsp;- job_name: 'appshield-waf'<br>
+&nbsp;&nbsp;&nbsp;&nbsp;static_configs:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- targets: ['localhost:8088']</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errors" class="section">
+            <h2>❌ Error Handling</h2>
+            
+            <h3>Error Response Format</h3>
+            <div class="code-block">
+                <code>{<br>
+&nbsp;&nbsp;"error": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"code": "VALIDATION_ERROR",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"message": "Invalid rule pattern: missing regex",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"details": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"field": "pattern",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"value": null<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}</code>
+            </div>
+
+            <h3>HTTP Status Codes</h3>
+            <table>
+                <tr>
+                    <th>Code</th>
+                    <th>Meaning</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>200</code></td>
+                    <td>OK</td>
+                    <td>Request successful</td>
+                </tr>
+                <tr>
+                    <td><code>201</code></td>
+                    <td>Created</td>
+                    <td>Resource created successfully</td>
+                </tr>
+                <tr>
+                    <td><code>400</code></td>
+                    <td>Bad Request</td>
+                    <td>Invalid request body or parameters</td>
+                </tr>
+                <tr>
+                    <td><code>403</code></td>
+                    <td>Forbidden</td>
+                    <td>Request blocked by WAF</td>
+                </tr>
+                <tr>
+                    <td><code>404</code></td>
+                    <td>Not Found</td>
+                    <td>Resource not found</td>
+                </tr>
+                <tr>
+                    <td><code>429</code></td>
+                    <td>Too Many Requests</td>
+                    <td>Rate limit exceeded</td>
+                </tr>
+                <tr>
+                    <td><code>500</code></td>
+                    <td>Internal Server Error</td>
+                    <td>Unexpected server error</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>💡 Best Practices</h2>
+            
+            <div class="success-box">
+                <strong>API Usage Guidelines:</strong>
+                <ul>
+                    <li>Always validate regex patterns before creating rules</li>
+                    <li>Use pagination for large event queries (limit parameter)</li>
+                    <li>Implement retry logic with exponential backoff</li>
+                    <li>Cache rule responses to reduce API calls</li>
+                    <li>Monitor rate limit headers to avoid throttling</li>
+                    <li>Use HTTPS in production environments</li>
+                    <li>Implement proper error handling for all API calls</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 60px; padding-top: 40px; border-top: 2px solid rgba(139, 92, 246, 0.3);">
+            <p style="color: #9ca3af;">Complete API reference for building integrations and automations</p>
+            <p style="color: #6b7280; margin-top: 10px;">AppShield WAF API v1.0 | © 2025</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+This is a safe test file for the vulnerable application.
+It demonstrates legitimate file access that should not be blocked by the WAF.

@@ -1,0 +1,10 @@
+{
+  "id": "path-traversal-001",
+  "description": "Path traversal detection - directory traversal patterns",
+  "target": "request",
+  "fields": ["query", "path"],
+  "pattern": "../|..\\\\|%2[eE]%2[eE]%2[fF]",
+  "action": "block",
+  "priority": 95,
+  "enabled": true
+}

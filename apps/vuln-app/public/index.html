@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Test App</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .endpoint { background: #f8f9fa; border-left: 4px solid #007bff; padding: 15px; margin: 10px 0; }
+        .vulnerable { border-left-color: #dc3545; }
+        code { background: #f1f3f4; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Vulnerable Test Application</h1>
+    
+    <div class="warning">
+        <strong>⚠️ WARNING:</strong> This application contains intentional security vulnerabilities for testing purposes only. 
+        Do not deploy in production or expose to the internet.
+    </div>
+
+    <h2>Available Endpoints</h2>
+
+    <div class="endpoint vulnerable">
+        <h3>🔍 GET /search</h3>
+        <p><strong>Vulnerability:</strong> SQL Injection (simulated)</p>
+        <p><strong>Test:</strong> <code>GET /search?q=' OR 1=1--</code></p>
+        <p>This endpoint simulates a SQL injection vulnerability by unsafely concatenating user input.</p>
+    </div>
+
+    <div class="endpoint vulnerable">
+        <h3>🔐 POST /login</h3>
+        <p><strong>Vulnerability:</strong> Cross-Site Scripting (XSS)</p>
+        <p><strong>Test:</strong> <code>POST /login</code> with username containing <code>&lt;script&gt;alert(1)&lt;/script&gt;</code></p>
+        <p>This endpoint reflects user input without proper sanitization.</p>
+    </div>
+
+    <div class="endpoint vulnerable">
+        <h3>📁 GET /file</h3>
+        <p><strong>Vulnerability:</strong> Path Traversal</p>
+        <p><strong>Test:</strong> <code>GET /file?name=../../../etc/passwd</code></p>
+        <p>This endpoint allows access to files outside the intended directory.</p>
+    </div>
+
+    <div class="endpoint vulnerable">
+        <h3>🔊 GET /echo</h3>
+        <p><strong>Vulnerability:</strong> Reflected XSS</p>
+        <p><strong>Test:</strong> <code>GET /echo?text=&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code></p>
+        <p>This endpoint returns user input without any sanitization.</p>
+    </div>
+
+    <div class="endpoint">
+        <h3>❤️ GET /health</h3>
+        <p><strong>Safe endpoint</strong> - Returns application health status</p>
+    </div>
+
+    <h2>Testing Instructions</h2>
+    <ol>
+        <li>Start the WAF proxy on port 8088</li>
+        <li>Send requests through the proxy: <code>http://127.0.0.1:8088/endpoint</code></li>
+        <li>Observe WAF blocking/sanitization behavior</li>
+        <li>Check logs and database for recorded events</li>
+    </ol>
+</body>
+</html>

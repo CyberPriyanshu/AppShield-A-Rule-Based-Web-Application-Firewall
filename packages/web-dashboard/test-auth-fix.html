@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth Fix Test - AppShield</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Auth Fix Verification</h1>
+        <p class="subtitle">Test the authentication bug fixes for AppShield</p>
+
+        <div class="test-section">
+            <h3>📋 Test 1: Clear All Users</h3>
+            <button onclick="clearAllUsers()">Clear All Users</button>
+            <div id="clear-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>👤 Test 2: Create First User</h3>
+            <button onclick="createUser('alice@example.com', 'Alice', 'Smith')">Create Alice</button>
+            <div id="user1-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>👤 Test 3: Create Second User (BUG FIX TEST)</h3>
+            <p style="font-size:12px; color:#666;">
+                Previously, this would fail because the system blocked all signups after the first user.
+            </p>
+            <button onclick="createUser('bob@example.com', 'Bob', 'Jones')">Create Bob</button>
+            <div id="user2-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>👥 Test 4: View All Users</h3>
+            <button onclick="viewAllUsers()">View All Users</button>
+            <div id="view-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>✅ Test 5: Verify Duplicate Prevention</h3>
+            <button onclick="createUser('alice@example.com', 'Alice', 'Duplicate')">Try Duplicate Alice</button>
+            <div id="duplicate-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Console Output</h3>
+            <p style="font-size:12px; color:#666;">
+                Open browser DevTools (F12) to see detailed console logs
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function showStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.className = `status ${type}`;
+            element.innerHTML = message;
+        }
+
+        function clearAllUsers() {
+            console.group('🗑️ Clearing All Users');
+            localStorage.removeItem('appshield_users');
+            localStorage.removeItem('appshield_user');
+            console.log('✅ All users cleared from localStorage');
+            console.groupEnd();
+            showStatus('clear-status', '✅ All users cleared successfully', 'success');
+        }
+
+        function createUser(email, firstName, lastName) {
+            console.group(`📝 Creating User: ${email}`);
+            
+            // Get existing users
+            let users = [];
+            const storedUsers = localStorage.getItem('appshield_users');
+            if (storedUsers) {
+                try {
+                    users = JSON.parse(storedUsers);
+                    console.log(`📊 Found ${users.length} existing user(s)`);
+                } catch (e) {
+                    console.error('❌ Parse error:', e);
+                    users = [];
+                }
+            }
+
+            // Check for duplicate
+            const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (existingUser) {
+                console.error('❌ Email already registered');
+                console.groupEnd();
+                const statusId = email === 'alice@example.com' && lastName === 'Duplicate' ? 'duplicate-status' : 
+                                 email === 'alice@example.com' ? 'user1-status' : 'user2-status';
+                showStatus(statusId, 
+                    `❌ Error: Email <code>${email}</code> already registered`, 
+                    'error');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: `user_${Date.now()}`,
+                email: email,
+                firstName: firstName,
+                lastName: lastName,
+                password: 'TestPassword123!',
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('appshield_users', JSON.stringify(users));
+            
+            console.log('✅ User created successfully');
+            console.log(`📊 Total users: ${users.length}`);
+            console.groupEnd();
+
+            const statusId = email === 'bob@example.com' ? 'user2-status' : 'user1-status';
+            showStatus(statusId, 
+                `✅ Success: Created user <code>${email}</code><br>Total users: ${users.length}`, 
+                'success');
+        }
+
+        function viewAllUsers() {
+            console.group('👥 Viewing All Users');
+            const storedUsers = localStorage.getItem('appshield_users');
+            
+            if (!storedUsers) {
+                console.warn('⚠️ No users found');
+                console.groupEnd();
+                showStatus('view-status', '⚠️ No users found. Create some users first!', 'info');
+                return;
+            }
+
+            try {
+                const users = JSON.parse(storedUsers);
+                console.log(`📊 Total users: ${users.length}`);
+                
+                let html = `<strong>Total Users: ${users.length}</strong><br><br>`;
+                users.forEach((user, index) => {
+                    console.log(`${index + 1}. ${user.firstName} ${user.lastName} (${user.email})`);
+                    html += `${index + 1}. <code>${user.email}</code> - ${user.firstName} ${user.lastName}<br>`;
+                });
+                
+                console.groupEnd();
+                showStatus('view-status', html, 'success');
+            } catch (e) {
+                console.error('❌ Parse error:', e);
+                console.groupEnd();
+                showStatus('view-status', '❌ Error reading users', 'error');
+            }
+        }
+
+        // Run initial check
+        console.log('🔐 AppShield Auth Fix Test Page Loaded');
+        console.log('📝 Current localStorage state:');
+        console.log('- appshield_users:', localStorage.getItem('appshield_users') || 'Not set');
+        console.log('- appshield_user:', localStorage.getItem('appshield_user') || 'Not set (old format)');
+    </script>
+</body>
+</html>

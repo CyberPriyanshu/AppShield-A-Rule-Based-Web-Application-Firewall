@@ -1,0 +1,10 @@
+{
+  "id": "sqli-basic-001",
+  "description": "Detect common SQL injection patterns",
+  "target": "request",
+  "fields": ["query", "body", "path"],
+  "pattern": "select.*from|union.*select|'.*or.*'",
+  "action": "block",
+  "priority": 100,
+  "enabled": true
+}
